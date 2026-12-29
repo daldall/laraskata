@@ -1,3 +1,4 @@
+import { AmbientMusicPlayer } from '@/components/AmbientMusicPlayer';
 import AppLogo from '@/components/app-logo';
 import { TemplateRenderer } from '@/components/templates/TemplateRenderer';
 import { Badge } from '@/components/ui/badge';
@@ -578,6 +579,8 @@ export default function Welcome({ templates }: WelcomeProps) {
                     </div>
                 </DialogContent>
             </Dialog>
+
+            <AmbientMusicPlayer src="/audio/laraskata-ambient.mp3" />
         </>
     );
 }

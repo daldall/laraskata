@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { EVENT_TYPE_LIST, getEventTypeConfig } from '@/lib/event-types';
 import { GREETING_PRESETS, getCsrfHeaders } from '@/lib/greeting-presets';
 import { FONT_PRESETS, PALETTE_PRESETS } from '@/lib/invitation-themes';
+import { filterTracksByCategory, MUSIC_CATEGORIES, type MusicCategoryKey } from '@/lib/music-categories';
 import type { SharedData } from '@/types';
 import type { EventItem, EventTypeKey, GiftAccount, InvitationData, MusicTrackItem, SectionsVisibility, TemplateItem, ThemeFontKey, ThemePaletteKey } from '@/types/invitation';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -111,7 +112,12 @@ export default function EditInvitation({
     const [copiedReviewLink, setCopiedReviewLink] = useState(false);
     const [requestingApproval, setRequestingApproval] = useState(false);
     const [playingLibraryPath, setPlayingLibraryPath] = useState<string | null>(null);
+    const [musicCategory, setMusicCategory] = useState<MusicCategoryKey>('all');
     const libraryAudioRef = useRef<HTMLAudioElement | null>(null);
+    const filteredMusicTracks = useMemo(
+        () => filterTracksByCategory(musicTracks, musicCategory),
+        [musicTracks, musicCategory],
+    );
     const [activeTab, setActiveTab] = useState<EditorTabKey>('tampilan');
     const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
     const [previewMode, setPreviewMode] = useState<'animated' | 'static'>('animated');
@@ -1390,8 +1396,35 @@ export default function EditInvitation({
                                                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7F2B2B]">
                                                     Atau Pilih dari Pustaka Musik Bawaan (Bebas Royalti)
                                                 </p>
+
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {MUSIC_CATEGORIES.map((category) => {
+                                                        const count = filterTracksByCategory(musicTracks, category.key).length;
+                                                        const active = musicCategory === category.key;
+                                                        return (
+                                                            <button
+                                                                key={category.key}
+                                                                type="button"
+                                                                onClick={() => setMusicCategory(category.key)}
+                                                                className={`cursor-pointer rounded-sm border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                                                                    active
+                                                                        ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
+                                                                        : 'border-[#E5DFD5] bg-white text-[#57534E] hover:border-[#7F2B2B] hover:text-[#1C1917]'
+                                                                }`}
+                                                            >
+                                                                {category.label} ({count})
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                {filteredMusicTracks.length === 0 ? (
+                                                    <div className="rounded-sm border border-[#E5DFD5] bg-[#FAF8F5] p-4 text-center text-xs text-[#57534E]">
+                                                        Belum ada lagu pada kategori ini.
+                                                    </div>
+                                                ) : (
                                                 <div className="space-y-2">
-                                                    {musicTracks.map((track) => {
+                                                    {filteredMusicTracks.map((track) => {
                                                         const isSelected = invitation.music_path === track.path;
                                                         const isPlaying = playingLibraryPath === track.path;
                                                         const isBusy = uploadingKey === `library-${track.id}`;
@@ -1440,6 +1473,7 @@ export default function EditInvitation({
                                                         );
                                                     })}
                                                 </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>

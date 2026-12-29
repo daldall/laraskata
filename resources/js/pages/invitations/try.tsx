@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { DEFAULT_LOCAL_DRAFT_EVENTS, DRAFT_STORAGE_KEY, EVENT_TYPE_LIST, getEventTypeConfig } from '@/lib/event-types';
 import { GREETING_PRESETS } from '@/lib/greeting-presets';
 import { FONT_PRESETS, PALETTE_PRESETS } from '@/lib/invitation-themes';
+import { filterTracksByCategory, MUSIC_CATEGORIES, type MusicCategoryKey } from '@/lib/music-categories';
 import type {
     EventItem,
     EventTypeKey,
@@ -104,7 +105,9 @@ export default function TryEditor({ templates, musicTracks, defaultInvitation }:
     const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
     const [savedIndicator, setSavedIndicator] = useState<'saved' | 'saving' | 'error'>('saved');
     const [playingTrackPath, setPlayingTrackPath] = useState<string | null>(null);
+    const [musicCategory, setMusicCategory] = useState<MusicCategoryKey>('all');
     const audioPreviewRef = useRef<HTMLAudioElement | null>(null);
+    const filteredMusicTracks = filterTracksByCategory(musicTracks, musicCategory);
 
     const eventConfig = getEventTypeConfig(invitation.event_type);
 
@@ -673,8 +676,35 @@ export default function TryEditor({ templates, musicTracks, defaultInvitation }:
                                     <Label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7F2B2B]">
                                         Pustaka Musik Bawaan (Bebas Royalti)
                                     </Label>
+
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                        {MUSIC_CATEGORIES.map((category) => {
+                                            const count = filterTracksByCategory(musicTracks, category.key).length;
+                                            const active = musicCategory === category.key;
+                                            return (
+                                                <button
+                                                    key={category.key}
+                                                    type="button"
+                                                    onClick={() => setMusicCategory(category.key)}
+                                                    className={`cursor-pointer rounded-sm border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                                                        active
+                                                            ? 'border-[#1C1917] bg-[#1C1917] text-[#FAF8F5]'
+                                                            : 'border-[#E5DFD5] bg-white text-[#57534E] hover:border-[#7F2B2B] hover:text-[#1C1917]'
+                                                    }`}
+                                                >
+                                                    {category.label} ({count})
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {filteredMusicTracks.length === 0 ? (
+                                        <div className="mt-2 rounded-sm border border-[#E5DFD5] bg-[#FAF8F5] p-4 text-center text-xs text-[#57534E]">
+                                            Belum ada lagu pada kategori ini.
+                                        </div>
+                                    ) : (
                                     <div className="mt-2 space-y-2">
-                                        {musicTracks.map((track) => {
+                                        {filteredMusicTracks.map((track) => {
                                             const isSelected = invitation.music_path === track.path;
                                             const isPlaying = playingTrackPath === track.path;
                                             return (
@@ -717,6 +747,7 @@ export default function TryEditor({ templates, musicTracks, defaultInvitation }:
                                             );
                                         })}
                                     </div>
+                                    )}
                                 </div>
                             </div>
                         )}
