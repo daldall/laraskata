@@ -132,3 +132,7 @@ php artisan test
 - Untuk pemasangan pertama, jalankan `php artisan db:seed --force` agar paket, tema, dan musik tersedia.
 - Jalankan queue worker (`php artisan queue:work`) dengan Supervisor atau systemd.
 - Gunakan HTTPS, karena kamera untuk pemindai QR hanya berjalan di HTTPS atau localhost.
+
+## ©️ Hak Cipta
+
+© 2026 Afdal. Seluruh hak dilindungi. Kode dan konten asli di repositori ini tidak boleh digunakan, disalin, diubah, disebarkan, atau dijual tanpa izin tertulis. Komponen pihak ketiga tetap mengikuti lisensinya masing-masing. Lihat [LICENSE](LICENSE).
